@@ -39,7 +39,9 @@ Contents.
   `Sufficiency.step0_flow_indiffA`, `Sufficiency.step0_flow_indiffB`,
   `Sufficiency.step0_both_indifferent`, `Sufficiency.step0_restLines_A`,
   `Sufficiency.step0_restLines_B`, `Sufficiency.step0_not_fixed_A`,
-  `Sufficiency.step0_not_fixed_B`, the example `Sufficiency.step0Example`
+  `Sufficiency.step0_not_fixed_B`, the paper's translation `Sufficiency.step0_speedRatio`,
+  `Sufficiency.step0_translation_A`, `Sufficiency.step0_translation_B`, the example
+  `Sufficiency.step0Example`
   (`Sufficiency.step0Example_not_fixed`, `Sufficiency.step0_distinct_restLines_not_skew`), and
   the opposite case `Sufficiency.step0Game_identity` (the rest lines coincide and `h = id`
   works).
@@ -61,8 +63,9 @@ On Step 0 of Appendix A, Part II.
   carries one rest line to the other is not enough", is illustrated by
   `OrbitEquivalence.step0_cube_not_skew` (coincident rest lines) and
   `Sufficiency.step0_distinct_restLines_not_skew` (distinct rest lines): for such a map there
-  may be no equivalence at all whose homeomorphism has it as first component. The
-  energy-matching map used in `thm_3_1_equiv` is one that works.
+  may be no equivalence at all whose homeomorphism has it as first component. The paper's
+  translation works (`Sufficiency.step0_translation_A`), and so does the energy-matching map
+  used in `thm_3_1_equiv`.
 * "The rest lines `{v = c_Log}` and `{v = c_Lin}` sit at different values of the frozen
   coordinate unless the opponent has `Δ₀ = -Δ₁`": `Sufficiency.step0_restLines_A`; when they
   differ no equivalence fixes the frozen coordinate pointwise (`Sufficiency.step0_not_fixed_A`);
@@ -325,7 +328,9 @@ place of the translation. It carries the opponent's log-linear rest line `{v = c
 linear one `{v = c_Lin}` and is differentiable with `α_B' = r_B` continuous and positive, so its
 speed ratio has the property that Step 0 checks for the translation
 (`OrbitEquivalence.exists_prod_equiv_indiffA_iff`; symmetrically for B). This is a different
-proof of the same statement, not a change of the statement. -/
+proof of the same statement, not a change of the statement. The paper's construction with the
+translation is proved separately (`Sufficiency.step0_translation_A`,
+`Sufficiency.step0_translation_B`). -/
 
 /-- **Theorem 3.1, sufficiency (`ℰ` ⇒ topologically equivalent), log-odds model.** "The
 log-linear flow of a `2 × 2` bimatrix game is not topologically equivalent to its linear flow,
@@ -594,8 +599,9 @@ of the log-linear flow [...] is carried onto the corresponding orbit of the line
 enough: `τ` is continuous only if this speed ratio stays bounded and positive across the rest
 line.)"
 
-The equivalence itself is `thm_3_1_equiv` (see its DEVIATION note); this section proves the
-other sentences. "sit at different values of the frozen coordinate unless the opponent has
+The equivalence with the paper's translation is `step0_translation_A` (and
+`step0_translation_B`), below; `thm_3_1_equiv` uses another map (see its DEVIATION note). This
+section also proves the other sentences. "sit at different values of the frozen coordinate unless the opponent has
 `Δ₀ = -Δ₁`": `step0_restLines_A`; when the lines differ the frozen coordinate cannot be fixed
 pointwise (`step0_not_fixed_A`, example `step0Example`); when `Δ₀ = -Δ₁` they coincide and
 `h = id` works (`step0Game_identity`). The closing parenthetical:
@@ -756,6 +762,167 @@ theorem step0_not_fixed_B (G : Game) (hB : G.B.Δ₀ = 0 ∧ G.B.Δ₁ = 0)
   have := (hN _).1 hmem
   rw [hE] at this
   exact hne (hiff.1 this)
+
+
+/-! ### Step 0 as printed: the translation of the frozen coordinate
+
+The paper's construction for a fully indifferent agent: "Let `h(v, w) = (v + c_Lin - c_Log, w)`.
+The ratio `R(v) = b_Log(v) / b_Lin(v + c_Lin - c_Log)` is positive away from `c_Log` and tends to
+the ratio of the two non-zero derivatives as `v → c_Log`, so it extends to a continuous, strictly
+positive function on `ℝ`. With `τ(z, t) = R(v) t` [...]". `step0_speedRatio` is the sentence on
+`R`; `step0_translation_A` and `step0_translation_B` are the equivalence. (`thm_3_1_equiv` uses
+a different map for these games; see its DEVIATION note.) -/
+
+/-- A ratio of two functions that vanish at the same point `c`, with non-zero derivatives there,
+extends continuously across `c` by the ratio of the derivatives. -/
+lemma ratio_extends {f g : ℝ → ℝ} {c f' g' : ℝ} (hfc : Continuous f) (hgc : Continuous g)
+    (hf : HasDerivAt f f' c) (hg : HasDerivAt g g' c) (hf0 : f c = 0) (hg0 : g c = 0)
+    (hg' : g' ≠ 0) (hpos : ∀ v, v ≠ c → 0 < f v * g v) (hpos' : 0 < f' * g') :
+    ∃ r : ℝ → ℝ, Continuous r ∧ (∀ v, 0 < r v) ∧ (∀ v, f v = r v * g v) ∧
+      (∀ v, v ≠ c → r v = f v / g v) ∧ r c = f' / g' := by
+  have hgne : ∀ v, v ≠ c → g v ≠ 0 := fun v hv h => by
+    have := hpos v hv; rw [h, mul_zero] at this; exact lt_irrefl _ this
+  set r : ℝ → ℝ := Function.update (fun v => f v / g v) c (f' / g') with hr
+  have hrne : ∀ v, v ≠ c → r v = f v / g v := fun v hv => by
+    simp [hr, Function.update_of_ne hv]
+  have hrc : r c = f' / g' := by simp [hr]
+  have pos_div : ∀ a b : ℝ, 0 < a * b → 0 < a / b := fun a b h => by
+    rcases lt_trichotomy b 0 with hb | hb | hb
+    · exact div_pos_of_neg_of_neg (by nlinarith) hb
+    · simp [hb] at h
+    · exact div_pos (by nlinarith) hb
+  refine ⟨r, ?_, fun v => ?_, fun v => ?_, hrne, hrc⟩
+  · refine continuous_iff_continuousAt.2 fun v => ?_
+    by_cases hv : v = c
+    · subst hv
+      rw [hr, continuousAt_update_same]
+      have hsf := hasDerivAt_iff_tendsto_slope.1 hf
+      have hsg := hasDerivAt_iff_tendsto_slope.1 hg
+      refine (hsf.div hsg hg').congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with u hu
+      have hu' : u - v ≠ 0 := sub_ne_zero.2 hu
+      show slope f v u / slope g v u = f u / g u
+      rw [slope_def_field, slope_def_field, hf0, hg0, sub_zero, sub_zero]
+      field_simp
+    · have hev : r =ᶠ[𝓝 v] fun u => f u / g u := by
+        filter_upwards [isOpen_ne.mem_nhds hv] with u hu using hrne u hu
+      exact ((hfc.continuousAt.div hgc.continuousAt (hgne v hv))).congr hev.symm
+  · by_cases hv : v = c
+    · rw [hv, hrc]; exact pos_div _ _ hpos'
+    · rw [hrne v hv]; exact pos_div _ _ (hpos v hv)
+  · by_cases hv : v = c
+    · rw [hv, hf0, hg0, mul_zero]
+    · rw [hrne v hv, div_mul_cancel₀ _ (hgne v hv)]
+
+/-- Agent B's two velocities, the log-linear one at `v` and the linear one at the translated
+point `v + (c_Lin - c_Log)`, are both zero at `c_Log` and have the same strict sign elsewhere. -/
+lemma vLog_mul_vLin_shift_pos {Δ₀ Δ₁ cL cN : ℝ} (h : Δ₀ * Δ₁ < 0) (hL : vLog Δ₀ Δ₁ cL = 0)
+    (hN : vLin Δ₀ Δ₁ cN = 0) (v : ℝ) (hv : v ≠ cL) :
+    0 < vLog Δ₀ Δ₁ v * vLin Δ₀ Δ₁ (v + (cN - cL)) := by
+  have key : ∀ {Δ₀ Δ₁ : ℝ}, Δ₀ < 0 → 0 < Δ₁ → vLog Δ₀ Δ₁ cL = 0 → vLin Δ₀ Δ₁ cN = 0 →
+      0 < vLog Δ₀ Δ₁ v * vLin Δ₀ Δ₁ (v + (cN - cL)) := by
+    intro Δ₀ Δ₁ h0 h1 hL hN
+    have mL := Energy.vLog_strictMono h0 h1
+    have mN := Energy.vLin_strictMono h0 h1
+    rcases lt_or_gt_of_ne hv with hlt | hgt
+    · have a := mL hlt
+      have b := mN (show v + (cN - cL) < cN by linarith)
+      rw [hL] at a; rw [hN] at b
+      exact mul_pos_of_neg_of_neg a b
+    · have a := mL hgt
+      have b := mN (show cN < v + (cN - cL) by linarith)
+      rw [hL] at a; rw [hN] at b
+      exact mul_pos a b
+  rcases lt_or_gt_of_ne (show Δ₀ ≠ 0 by rintro rfl; simp at h) with h0 | h0
+  · have h1 : 0 < Δ₁ := by nlinarith
+    exact key h0 h1 hL hN
+  · have h1 : Δ₁ < 0 := by nlinarith
+    have := key (Δ₀ := -Δ₀) (Δ₁ := -Δ₁) (by linarith) (by linarith)
+      (by rw [Energy.vLog_neg, hL, neg_zero]) (by rw [Energy.vLin_neg, hN, neg_zero])
+    rw [Energy.vLog_neg, Energy.vLin_neg] at this
+    linarith
+
+/-- The speed ratio of Step 0 for an opponent with `Δ₀Δ₁ < 0`:
+`R(v) = v̇_Log(v) / v̇_Lin(v + c_Lin - c_Log)` extends to a continuous, strictly positive
+function on `ℝ`, with value `v̇_Log'(c_Log) / v̇_Lin'(c_Lin)` at `c_Log`. -/
+theorem step0_speedRatio {Δ₀ Δ₁ cL cN : ℝ} (h : Δ₀ * Δ₁ < 0) (hL : vLog Δ₀ Δ₁ cL = 0)
+    (hN : vLin Δ₀ Δ₁ cN = 0) :
+    ∃ R : ℝ → ℝ, Continuous R ∧ (∀ v, 0 < R v) ∧
+      (∀ v, vLog Δ₀ Δ₁ v = R v * vLin Δ₀ Δ₁ (v + (cN - cL))) ∧
+      (∀ v, v ≠ cL → R v = vLog Δ₀ Δ₁ v / vLin Δ₀ Δ₁ (v + (cN - cL))) ∧
+      R cL = Energy.dLog Δ₀ Δ₁ cL / Energy.dLin Δ₀ Δ₁ cN := by
+  have hg : HasDerivAt (fun v => vLin Δ₀ Δ₁ (v + (cN - cL))) (Energy.dLin Δ₀ Δ₁ cN) cL := by
+    have := (Energy.hasDerivAt_vLin' Δ₀ Δ₁ (cL + (cN - cL))).comp_add_const cL (cN - cL)
+    simpa using this
+  have hdpos := Energy.dLog_mul_dLin_pos h cL cN
+  exact ratio_extends
+    (continuous_iff_continuousAt.2 fun x => (Energy.hasDerivAt_vLog' Δ₀ Δ₁ x).continuousAt)
+    (continuous_iff_continuousAt.2 fun x =>
+      ((Energy.hasDerivAt_vLin' Δ₀ Δ₁ (x + (cN - cL))).comp_add_const x (cN - cL)).continuousAt)
+    (Energy.hasDerivAt_vLog' Δ₀ Δ₁ cL) hg hL (by simpa using hN)
+    (fun h0 => by simp [h0] at hdpos) (vLog_mul_vLin_shift_pos h hL hN) hdpos
+
+/-- **Appendix A, Part II, Step 0, agent A fully indifferent, as printed.** If agent A is fully
+indifferent and agent B has `Δ₀ᴮΔ₁ᴮ < 0`, with `c_Log`, `c_Lin` the zeros of agent B's
+log-linear and linear velocities, the translation `h(v, w) = (v + c_Lin - c_Log, w)` with
+`τ(z, t) = R(v) t` is a vertex-preserving topological equivalence (Definition 3.1, log-odds
+coordinates), where `R(v) = b_Log(v) / b_Lin(v + c_Lin - c_Log)` for `v ≠ c_Log` and `R(c_Log)`
+is the ratio of the two derivatives; `h` extends to a homeomorphism of `[-∞, ∞]²` that fixes
+every vertex. -/
+theorem step0_translation_A (G : Game) (hA : G.A.Δ₀ = 0 ∧ G.A.Δ₁ = 0)
+    (hB : G.B.Δ₀ * G.B.Δ₁ < 0) {cL cN : ℝ} (hL : vLog G.B.Δ₀ G.B.Δ₁ cL = 0)
+    (hN : vLin G.B.Δ₀ G.B.Δ₁ cN = 0) {φLog φLin : ℝ × ℝ → ℝ → ℝ × ℝ}
+    (hLog : IsPhaseFlow G.fieldLog φLog) (hLin : IsPhaseFlow G.fieldLin φLin) :
+    ∃ E : VertexPreservingEquiv cemb corners φLog φLin,
+      (∀ z, E.h z = (z.1 + (cN - cL), z.2)) ∧
+      (∀ z t, z.1 ≠ cL →
+        E.τ z t = vLog G.B.Δ₀ G.B.Δ₁ z.1 / vLin G.B.Δ₀ G.B.Δ₁ (z.1 + (cN - cL)) * t) ∧
+      (∀ w t, E.τ (cL, w) t =
+        Energy.dLog G.B.Δ₀ G.B.Δ₁ cL / Energy.dLin G.B.Δ₀ G.B.Δ₁ cN * t) ∧
+      ∃ H : EReal × EReal ≃ₜ EReal × EReal, ∀ p, E.hbar p = H p := by
+  have e1 : G.fieldLog = decoupled (fun _ => 0) (vLog G.B.Δ₀ G.B.Δ₁) := by
+    rw [Game.fieldLog, vLog_indiff hA]
+  have e2 : G.fieldLin = decoupled (fun _ => 0) (vLin G.B.Δ₀ G.B.Δ₁) := by
+    rw [Game.fieldLin, vLin_indiff hA]
+  rw [e1] at hLog
+  rw [e2] at hLin
+  obtain ⟨R, hRc, hRpos, hRb, hRne, hRc0⟩ := step0_speedRatio hB hL hN
+  refine ⟨OrbitEquivalence.indiffAEquiv hLog hLin (OrderIso.addRight (cN - cL)) R hRc hRpos
+    (fun v => by rw [hRb v]; rfl), fun z => rfl, fun z t hz => ?_, fun w t => ?_,
+    ⟨_, fun _ => rfl⟩⟩
+  · show R z.1 * t = _
+    rw [hRne z.1 hz]
+  · show R cL * t = _
+    rw [hRc0]
+
+/-- **Appendix A, Part II, Step 0, agent B fully indifferent, as printed**, the mirror image of
+`step0_translation_A`: `h(v, w) = (v, w + c_Lin - c_Log)`, `τ(z, t) = R(w) t`, with `c_Log`,
+`c_Lin` the zeros of agent A's two velocities. -/
+theorem step0_translation_B (G : Game) (hB : G.B.Δ₀ = 0 ∧ G.B.Δ₁ = 0)
+    (hA : G.A.Δ₀ * G.A.Δ₁ < 0) {cL cN : ℝ} (hL : vLog G.A.Δ₀ G.A.Δ₁ cL = 0)
+    (hN : vLin G.A.Δ₀ G.A.Δ₁ cN = 0) {φLog φLin : ℝ × ℝ → ℝ → ℝ × ℝ}
+    (hLog : IsPhaseFlow G.fieldLog φLog) (hLin : IsPhaseFlow G.fieldLin φLin) :
+    ∃ E : VertexPreservingEquiv cemb corners φLog φLin,
+      (∀ z, E.h z = (z.1, z.2 + (cN - cL))) ∧
+      (∀ z t, z.2 ≠ cL →
+        E.τ z t = vLog G.A.Δ₀ G.A.Δ₁ z.2 / vLin G.A.Δ₀ G.A.Δ₁ (z.2 + (cN - cL)) * t) ∧
+      (∀ v t, E.τ (v, cL) t =
+        Energy.dLog G.A.Δ₀ G.A.Δ₁ cL / Energy.dLin G.A.Δ₀ G.A.Δ₁ cN * t) ∧
+      ∃ H : EReal × EReal ≃ₜ EReal × EReal, ∀ p, E.hbar p = H p := by
+  have e1 : G.fieldLog = decoupled (vLog G.A.Δ₀ G.A.Δ₁) (fun _ => 0) := by
+    rw [Game.fieldLog, vLog_indiff hB]
+  have e2 : G.fieldLin = decoupled (vLin G.A.Δ₀ G.A.Δ₁) (fun _ => 0) := by
+    rw [Game.fieldLin, vLin_indiff hB]
+  rw [e1] at hLog
+  rw [e2] at hLin
+  obtain ⟨R, hRc, hRpos, hRb, hRne, hRc0⟩ := step0_speedRatio hA hL hN
+  refine ⟨OrbitEquivalence.indiffBEquiv hLog hLin (OrderIso.addRight (cN - cL)) R hRc hRpos
+    (fun w => by rw [hRb w]; rfl), fun z => rfl, fun z t hz => ?_, fun v t => ?_,
+    ⟨_, fun _ => rfl⟩⟩
+  · show R z.2 * t = _
+    rw [hRne z.2 hz]
+  · show R cL * t = _
+    rw [hRc0]
 
 /-- A game of `ℰ` with one fully indifferent agent whose opponent's rest lines differ: agent A
 fully indifferent (all payoffs `0`), agent B the Stag Hunt `(5, 0, 3, 3)`

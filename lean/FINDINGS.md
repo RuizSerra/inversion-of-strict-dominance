@@ -51,7 +51,9 @@ function on `ℝ` (`OrbitEquivalence.exists_prod_equiv_indiffA_iff`). An increas
 that only carries one rest line to the other can fail this: with B the Stag Hunt agent
 `(5, 0, 3, 3)` and `α(v) = c_Lin + (v − c_Log)³`, no equivalence has first component `α`
 (`Sufficiency.step0_distinct_restLines_not_skew`; the same phenomenon with coincident rest lines:
-`OrbitEquivalence.step0_cube_not_skew`). The two rest lines coincide if and only if the opponent
+`OrbitEquivalence.step0_cube_not_skew`). The translation `α(v) = v + c_Lin − c_Log` of Step 0 has
+the property (`Sufficiency.step0_speedRatio`) and gives an equivalence
+(`Sufficiency.step0_translation_A`, `Sufficiency.step0_translation_B`). The two rest lines coincide if and only if the opponent
 has `Δ₀ = −Δ₁` (`Sufficiency.step0_restLines_A`); otherwise no equivalence fixes the frozen
 coordinate (`Sufficiency.step0_not_fixed_A`), and when they coincide the identity works
 (`Sufficiency.step0Game_identity`).

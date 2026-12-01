@@ -364,6 +364,9 @@ open DominanceInversion
 #print axioms OrbitEquivalence.exists_prod_equiv_indiffA_iff
 #print axioms Sufficiency.step0Game_identity
 #print axioms Sufficiency.step0_not_fixed_A
+#print axioms Sufficiency.step0_speedRatio
+#print axioms Sufficiency.step0_translation_A
+#print axioms Sufficiency.step0_translation_B
 #print axioms Energy.existsUnique_vLog_zero
 #print axioms Energy.existsUnique_vLin_zero
 #print axioms Characterisation.existsUnique_vLog_eq_zero_iff

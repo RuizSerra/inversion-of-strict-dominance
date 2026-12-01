@@ -773,7 +773,9 @@ translation: `h(v, w) = (α(v), w)`, `τ((v, w), t) = r(v) t`, where `r` is the 
 `b₁ / (b₂ ∘ α)`, assumed to extend to a continuous, strictly positive function
 (`b₁ = r · b₂ ∘ α`), which is the property Step 0 checks for its translation; for this product
 form it is also necessary (`exists_prod_equiv_indiffA_iff`). Neither differentiability of `α`
-nor a Lipschitz condition is needed. -/
+nor a Lipschitz condition is needed. That the translation has this property is
+`Sufficiency.step0_speedRatio`, and the resulting equivalence is
+`Sufficiency.step0_translation_A`. -/
 theorem topEquiv_indiffA {b₁ b₂ : ℝ → ℝ} {φ₁ φ₂ : ℝ × ℝ → ℝ → ℝ × ℝ}
     (h₁ : IsPhaseFlow (decoupled (fun _ => 0) b₁) φ₁)
     (h₂ : IsPhaseFlow (decoupled (fun _ => 0) b₂) φ₂) (α : ℝ ≃o ℝ) (r : ℝ → ℝ)

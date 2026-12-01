@@ -24,7 +24,9 @@ some remarks, and one open question.
     of Step 5, written as a product map `h(v, w) = (α_B(v), α_A(w))`. It carries the log-linear
     field to a positive multiple of the linear field, and the time change `τ = ∫ R` and
     uniqueness of solutions give the relation of Definition 3.1. The global orbit pictures of
-    Step 4 (closed level curves, separatrices) are not needed and are not formalised.
+    Step 4 (closed level curves, separatrices) are not needed and are not formalised. For a
+    fully indifferent agent the translation of Step 0 is also proved to give an equivalence
+    (`Sufficiency.step0_translation_A`, `Sufficiency.step0_translation_B`).
   * The same partition holds with the two flows exchanged in Definition 3.1 (`thm_3_1_rev`).
 * Every other numbered result is proved as stated, except Remarks 2.2 and 3.2 and Corollaries 3.1
   and 3.2, which are proved in part, and Remark 3.1, which is not checked.
@@ -42,10 +44,10 @@ lake build                # compiles the 33 modules; no errors, no `sorry` warni
 lake env lean Audit.lean | python3 check_audit.py
 ```
 
-`Audit.lean` runs `#print axioms` on 377 results: every result named in this file and in
+`Audit.lean` runs `#print axioms` on 380 results: every result named in this file and in
 `FINDINGS.md`. `check_audit.py` checks that each depends only on `propext`, `Classical.choice`
 and `Quot.sound` (the three axioms of Lean's standard classical logic) and exits with an error
-otherwise. Expected output: `377 results audited (0 with no axioms); offending: []; errors/warnings: []`.
+otherwise. Expected output: `380 results audited (0 with no axioms); offending: []; errors/warnings: []`.
 
 None of `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`,
 `opaque` occurs in the sources, and no `set_option` is used:
@@ -56,7 +58,7 @@ grep -rnE "\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|opaqu
 
 ## Files
 
-33 files, about 22,900 lines in `DominanceInversion/`.
+33 files, about 23,100 lines in `DominanceInversion/`.
 
 | File | Contents |
 |---|---|
@@ -81,7 +83,7 @@ grep -rnE "\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|opaqu
 | `EnergyMap.lean` | the energy-matching map of two increasing velocities (abstract) |
 | `Energy.lean` | Appendix A, Part II, Steps 1 to 5 for one agent and for the Hamiltonians |
 | `OrbitEquivalence.lean` | product map, time change, extension to `[−∞, ∞]²` (abstract); Step 0 |
-| `Sufficiency.lean` | Theorem 3.1, `ℰ ⇒` equivalent, both models; existence of the flows on `𝓜` |
+| `Sufficiency.lean` | Theorem 3.1, `ℰ ⇒` equivalent, both models; Step 0; existence of the flows on `𝓜` |
 | `Partition.lean` | Theorem 3.1 |
 | `Characterisation.lean` | the descriptions of `𝒟` (Part III); Corollary 3.1; zeros of the velocities |
 | `Displacement.lean` | Remark 3.2: the two nullclines, `g′ > 0`, Nash equilibria |
@@ -208,7 +210,7 @@ the paper does not state. No result is conditional on an unproved hypothesis.
 | Part I: main branch | `no_equiv_strict`, `appA_limitSet_log_strict`, `appA_limitSet_lin_strict` | as stated | |
 | Part I: half-degenerate branch, the stall condition and the four cases | `NecessityHalf.stall_drift_nonpos`, `no_equiv_half_B1_pos`, `no_equiv_half_B1_neg`, `no_equiv_half_B_zero`, `no_equiv_half_B1_zero_B0_pos`, `no_equiv_half_B1_zero_B0_neg`, `no_equiv_half` | as stated | |
 | Part I with the two flows exchanged | `no_equiv_strict_rev`, `no_equiv_half_rev` | (extra) | |
-| Part II, Step 0 | `Sufficiency.step0_velocity_vanishes`, `Sufficiency.step0_both_indifferent`, `Sufficiency.step0_restLines_A`, `OrbitEquivalence.exists_prod_equiv_indiffA_iff`, `thm_3_1_equiv` | in part | the equivalence for these games is proved (with the energy-matching map in the frozen coordinate), and so is the criterion Step 0 uses: a map `(α(v), w)` works if and only if the speed ratio extends to a continuous positive function. That the translation satisfies it is not a separate theorem |
+| Part II, Step 0 | `Sufficiency.step0_velocity_vanishes`, `Sufficiency.step0_both_indifferent`, `Sufficiency.step0_restLines_A`, `Sufficiency.step0_speedRatio`, `Sufficiency.step0_translation_A`, `Sufficiency.step0_translation_B`, `OrbitEquivalence.exists_prod_equiv_indiffA_iff` | as stated | the translation `h(v, w) = (v + c_Lin − c_Log, w)`, the continuous positive extension of `R` by the ratio of the derivatives, `τ(z, t) = R(v) t` and the extension of `h` to the closed square fixing the vertices, for either agent fully indifferent; that a map `(α(v), w)` works if and only if its speed ratio extends in this way, which is the closing parenthetical |
 | Part II, Step 1 | `Energy.existsUnique_vLog_zero`, `Energy.existsUnique_vLin_zero`, `Characterisation.existsUnique_vLog_eq_zero_iff`, `Characterisation.existsUnique_vLin_eq_zero_iff`, `Characterisation.zeroSet_vLog_eq_empty_iff`, `Characterisation.zeroSet_vLin_eq_empty_iff` | as stated | |
 | Part II, Steps 2 and 3 | `Energy.fderiv_fieldLog_eq_jacLog`, `Energy.fderiv_fieldLin_eq_jacLin`, `Energy.dLog_mul_dLin_pos`, `Energy.det_jacLog_mul_det_jacLin_pos` | as stated | "saddle"/"centre" as the sign of the determinant |
 | Part II, Step 4 | `Energy.conserved_fieldLog`, `Energy.conserved_fieldLin`, `Energy.strictConvexOn_gLog`, `Energy.strictConvexOn_hLin`, `Energy.isEquivalent_gLog_atTop`, `Energy.isEquivalent_gLog_atBot`, `Energy.centre_case`, `Energy.saddle_case`, `Energy.centre_case_lin`, `Energy.saddle_case_lin` | in part | conservation, convexity, coercivity, unique critical point, compact convex sublevel sets, "exactly two points" as stated; "orbits coincide with level curves", "global centre", the four separatrix branches and their corners not checked (not needed) |
